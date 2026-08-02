@@ -48,6 +48,14 @@ Single-head devices behave exactly as stock.
 
 ## Install
 
+### Via HACS (recommended)
+
+1. HACS → three-dot menu → **Custom repositories** → add this repo's URL,
+   category **Integration**.
+2. Install **WiZ Dual Zone**, then restart Home Assistant.
+
+### Manual
+
 1. Copy `custom_components/wiz/` into `/config/custom_components/wiz/` on
    the HA box (File Editor, Samba, or SSH with protection mode off).
 2. Restart Home Assistant. The custom component shadows core `wiz`;
