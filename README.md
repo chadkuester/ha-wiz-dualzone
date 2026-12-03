@@ -9,6 +9,14 @@ treats the fixture as a single light.
 Fixes the root cause of
 [home-assistant/core#121403](https://github.com/home-assistant/core/issues/121403).
 
+> **Status:** this is a stopgap. Dual-zone support is being added to core
+> in [home-assistant/core#177502](https://github.com/home-assistant/core/pull/177502).
+> Once that ships in a Home Assistant release, remove this component and use
+> the built-in WiZ integration; this repo will then be archived.
+>
+> Tested on Home Assistant 2026.11.3 with pywizlight 0.6.7; also reported
+> working on 2026.12.0b2. HA 2026.12 is not required.
+
 ## What it does
 
 For a dual-head fixture, HA gets **two light entities** instead of one:
@@ -23,10 +31,11 @@ Single-head devices behave exactly as stock.
 
 ## Why stock HA can't do this
 
-1. HA pins `pywizlight==0.6.3`; dual-head support landed in the library in
-   PRs #193/#197, released in **0.6.4/0.6.5**. This component requires
-   **0.6.7**: 0.6.6 (PR #209) fixed dual-head push updates, which on 0.6.5
-   left the zone state 12+ s behind the fixture.
+1. Dual-head support landed in pywizlight in PRs #193/#197 (0.6.4/0.6.5),
+   but HA pinned `pywizlight==0.6.3` until 2026.12, which pins 0.6.7. This
+   component requires **0.6.7** on any HA version: 0.6.6 (PR #209) fixed
+   dual-head push updates, which on 0.6.5 left the zone state 12+ s behind
+   the fixture.
 2. Stock `light.py` creates one entity per bulb and never passes
    `device=` to `PilotBuilder`, so every command hits both zones.
 3. The "Dual Head Ratio" number polls `get_ratio()`, but zone-based dual
@@ -40,7 +49,7 @@ Single-head devices behave exactly as stock.
   2=ring). Requires at least one real state param alongside it.
 - `getPilot` reads are **0-based** (`{"devices": 0}` → head 1,
   `{"devices": 1}` → head 2) — asymmetric with the write side.
-  pywizlight 0.6.5 `updateState()` handles this.
+  pywizlight 0.6.5+ `updateState()` handles this.
 - Per-zone state is also pushed via `syncPilot` on UDP 38900, one frame
   per head, tagged `devices: 1` / `devices: 2`. Push registration expires
   after a few minutes; pywizlight re-registers automatically.
@@ -73,8 +82,8 @@ To revert: delete `/config/custom_components/wiz/` and restart.
   custom components).
 - `light.py` — two entities per dual-head fixture; `device=` passed on
   turn_on/turn_off; per-zone state readback; per-zone `is_on`.
-- `utils.py` — `zone_parser()` helper (0.6.5 list-state aware, 0.6.3
+- `utils.py` — `zone_parser()` helper (0.6.5+ list-state aware, 0.6.3
   fallback).
-- `__init__.py` — push callback handles the 0.6.5 per-head state list.
+- `__init__.py` — push callback handles the 0.6.5+ per-head state list.
 - `number.py` / `sensor.py` / `binary_sensor.py` / `fan.py` — adapted to
   list-based state; ratio entity gated on runtime ratio support.
