@@ -25,7 +25,8 @@ Single-head devices behave exactly as stock.
 
 1. HA pins `pywizlight==0.6.3`; dual-head support landed in the library in
    PRs #193/#197, released in **0.6.4/0.6.5**. This component requires
-   **0.6.5**.
+   **0.6.7**: 0.6.6 (PR #209) fixed dual-head push updates, which on 0.6.5
+   left the zone state 12+ s behind the fixture.
 2. Stock `light.py` creates one entity per bulb and never passes
    `device=` to `PilotBuilder`, so every command hits both zones.
 3. The "Dual Head Ratio" number polls `get_ratio()`, but zone-based dual
@@ -59,7 +60,7 @@ Single-head devices behave exactly as stock.
 1. Copy `custom_components/wiz/` into `/config/custom_components/wiz/` on
    the HA box (File Editor, Samba, or SSH with protection mode off).
 2. Restart Home Assistant. The custom component shadows core `wiz`;
-   HA installs `pywizlight==0.6.5` automatically from the manifest.
+   HA installs `pywizlight==0.6.7` automatically from the manifest.
 3. Existing WiZ config entries pick up the new entities. For a dual-head
    fixture the old single light entity is replaced by `Center` and `Ring`
    entities (new unique_ids: `<mac>_zone_1` / `<mac>_zone_2`).
@@ -68,7 +69,7 @@ To revert: delete `/config/custom_components/wiz/` and restart.
 
 ## Changes vs core (HA 2026.7 `homeassistant/components/wiz`)
 
-- `manifest.json` — `pywizlight==0.6.5`, added `version` (required for
+- `manifest.json` — `pywizlight==0.6.7`, added `version` (required for
   custom components).
 - `light.py` — two entities per dual-head fixture; `device=` passed on
   turn_on/turn_off; per-zone state readback; per-zone `is_on`.
